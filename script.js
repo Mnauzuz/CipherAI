@@ -1,3 +1,4 @@
+
 const messageInput = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
 const messages = document.getElementById("messages");
@@ -7,7 +8,16 @@ const newChatButton = document.getElementById("newChat");
 const mobileMenu = document.getElementById("mobileMenu");
 const sidebar = document.querySelector(".sidebar");
 
+const STORAGE_KEY = "ciphercode_chat_history_v1";
+
 let chatHistory = [];
+
+function saveChat() {
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(chatHistory)
+    );
+}
 
 function addMessage(text, type) {
     const message = document.createElement("div");
@@ -15,18 +25,21 @@ function addMessage(text, type) {
     message.className = `message ${type}`;
 
     if (type === "ai") {
-        message.innerHTML = `
-            <div class="avatar">C</div>
-            <div class="bubble"></div>
-        `;
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.textContent = "C";
 
-        message.querySelector(".bubble").textContent = text;
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.textContent = text;
+
+        message.append(avatar, bubble);
     } else {
-        message.innerHTML = `
-            <div class="bubble"></div>
-        `;
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.textContent = text;
 
-        message.querySelector(".bubble").textContent = text;
+        message.appendChild(bubble);
     }
 
     messages.appendChild(message);
@@ -50,8 +63,8 @@ function showTyping() {
 
     messages.appendChild(message);
 
-    document.querySelector(".chat").scrollTop =
-        document.querySelector(".chat").scrollHeight;
+    const chat = document.querySelector(".chat");
+    chat.scrollTop = chat.scrollHeight;
 }
 
 function removeTyping() {
@@ -67,10 +80,43 @@ function addHistory(text) {
     historyList.prepend(item);
 }
 
+function restoreChat() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (!saved) return;
+
+        const parsed = JSON.parse(saved);
+
+        if (!Array.isArray(parsed)) return;
+
+        chatHistory = parsed.filter(item =>
+            item &&
+            ["user", "assistant"].includes(item.role) &&
+            typeof item.content === "string"
+        );
+
+        if (chatHistory.length === 0) return;
+
+        welcome.style.display = "none";
+
+        chatHistory.forEach(item => {
+            addMessage(
+                item.content,
+                item.role === "assistant" ? "ai" : "user"
+            );
+        });
+
+    } catch (error) {
+        console.error("Could not restore chat:", error);
+        chatHistory = [];
+    }
+}
+
 async function sendMessage() {
     const text = messageInput.value.trim();
 
-    if (!text) return;
+    if (!text || sendButton.disabled) return;
 
     welcome.style.display = "none";
 
@@ -85,6 +131,8 @@ async function sendMessage() {
     messageInput.value = "";
     messageInput.style.height = "auto";
 
+    saveChat();
+
     showTyping();
     sendButton.disabled = true;
 
@@ -97,17 +145,21 @@ async function sendMessage() {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    message: text
+                    history: chatHistory
                 })
             }
         );
 
         const data = await response.json();
 
-        removeTyping();
-
         if (!response.ok) {
-            throw new Error(data.error || "Backend error");
+            throw new Error(
+                data.details || data.error || "Backend error"
+            );
+        }
+
+        if (!data.reply) {
+            throw new Error("Empty AI response");
         }
 
         addMessage(data.reply, "ai");
@@ -117,18 +169,21 @@ async function sendMessage() {
             content: data.reply
         });
 
-    } catch (error) {
-        removeTyping();
+        saveChat();
 
+    } catch (error) {
         console.error(error);
 
         addMessage(
-            "Nepodařilo se spojit s Ciphercode backendem.",
+            "Nepodařilo se spojit s Ciphercode: " + error.message,
             "ai"
         );
-    }
 
-    sendButton.disabled = false;
+    } finally {
+        removeTyping();
+        sendButton.disabled = false;
+        messageInput.focus();
+    }
 }
 
 sendButton.addEventListener("click", sendMessage);
@@ -149,8 +204,9 @@ messageInput.addEventListener("input", () => {
 
 newChatButton.addEventListener("click", () => {
     messages.innerHTML = "";
-
     chatHistory = [];
+
+    localStorage.removeItem(STORAGE_KEY);
 
     welcome.style.display = "block";
 
@@ -167,3 +223,6 @@ document.querySelectorAll(".suggestions button").forEach(button => {
 mobileMenu.addEventListener("click", () => {
     sidebar.classList.toggle("open");
 });
+
+// Restore conversation when the page loads
+restoreChat();
