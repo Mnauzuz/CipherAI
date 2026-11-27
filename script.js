@@ -34,6 +34,7 @@ function formatAIResponse(text) {
 }
 
 // HIGHLIGHT CODE
+
 function highlightCode(container) {
     container.querySelectorAll("pre code").forEach(code => {
         if (window.hljs) {
@@ -47,27 +48,49 @@ function highlightCode(container) {
         const copyButton = document.createElement("button");
 
         copyButton.className = "copy-code";
-        copyButton.textContent = "Copy";
+
+        copyButton.innerHTML = `
+            <svg class="copy-icon" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round"
+                stroke-linejoin="round">
+                <rect x="8" y="8" width="13" height="13" rx="2"/>
+                <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+            </svg>
+            <span>Copy</span>
+        `;
 
         copyButton.addEventListener("click", async () => {
             try {
                 await navigator.clipboard.writeText(code.textContent);
 
-                copyButton.textContent = "Copied!";
+                copyButton.classList.add("copied");
+                copyButton.querySelector("span").textContent = "Copied";
+
+                copyButton.querySelector("svg").innerHTML = `
+                    <path d="m5 12 4 4L19 6"/>
+                `;
 
                 setTimeout(() => {
-                    copyButton.textContent = "Copy";
+                    copyButton.classList.remove("copied");
+                    copyButton.querySelector("span").textContent = "Copy";
+
+                    copyButton.querySelector("svg").innerHTML = `
+                        <rect x="8" y="8" width="13" height="13" rx="2"/>
+                        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+                    `;
                 }, 1500);
 
             } catch (error) {
                 console.error("Copy failed:", error);
-                copyButton.textContent = "Failed";
+                copyButton.querySelector("span").textContent = "Failed";
             }
         });
 
         pre.appendChild(copyButton);
     });
 }
+
 
 // ADD MESSAGE
 function addMessage(text, type) {
