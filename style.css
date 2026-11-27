@@ -542,3 +542,50 @@ textarea::placeholder {
     border-color: #6d4bc2;
     background: #211a32;
 }
+
+/* ===== CIPHERCODE COPY BUTTON ===== */
+
+.message.ai .bubble pre {
+    position: relative;
+}
+
+.copy-code {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 6px 10px;
+
+    background: #19191f;
+    color: #a1a1aa;
+
+    border: 1px solid #30303a;
+    border-radius: 7px;
+
+    font-size: 11px;
+    font-weight: 500;
+
+    transition: background .2s, color .2s, border-color .2s;
+}
+
+.copy-code:hover {
+    background: #252530;
+    color: white;
+    border-color: #555568;
+}
+
+.copy-code svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.copy-code.copied {
+    color: #a78bfa;
+    background: #211a32;
+    border-color: #6d4bc2;
+}
