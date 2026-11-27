@@ -12,6 +12,13 @@ const STORAGE_KEY = "ciphercode_chat_history_v1";
 
 let chatHistory = [];
 
+// MARKDOWN CONFIGURATION
+marked.setOptions({
+    gfm: true,
+    breaks: true
+});
+
+// SAVE CHAT
 function saveChat() {
     localStorage.setItem(
         STORAGE_KEY,
@@ -19,6 +26,50 @@ function saveChat() {
     );
 }
 
+// FORMAT AI RESPONSE
+function formatAIResponse(text) {
+    const rawHTML = marked.parse(text);
+
+    return DOMPurify.sanitize(rawHTML);
+}
+
+// HIGHLIGHT CODE
+function highlightCode(container) {
+    container.querySelectorAll("pre code").forEach(code => {
+        if (window.hljs) {
+            hljs.highlightElement(code);
+        }
+
+        const pre = code.parentElement;
+
+        if (pre.querySelector(".copy-code")) return;
+
+        const copyButton = document.createElement("button");
+
+        copyButton.className = "copy-code";
+        copyButton.textContent = "Copy";
+
+        copyButton.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(code.textContent);
+
+                copyButton.textContent = "Copied!";
+
+                setTimeout(() => {
+                    copyButton.textContent = "Copy";
+                }, 1500);
+
+            } catch (error) {
+                console.error("Copy failed:", error);
+                copyButton.textContent = "Failed";
+            }
+        });
+
+        pre.appendChild(copyButton);
+    });
+}
+
+// ADD MESSAGE
 function addMessage(text, type) {
     const message = document.createElement("div");
 
@@ -31,12 +82,17 @@ function addMessage(text, type) {
 
         const bubble = document.createElement("div");
         bubble.className = "bubble";
-        bubble.textContent = text;
+
+        bubble.innerHTML = formatAIResponse(text);
+
+        highlightCode(bubble);
 
         message.append(avatar, bubble);
+
     } else {
         const bubble = document.createElement("div");
         bubble.className = "bubble";
+
         bubble.textContent = text;
 
         message.appendChild(bubble);
@@ -48,18 +104,22 @@ function addMessage(text, type) {
     chat.scrollTop = chat.scrollHeight;
 }
 
+// TYPING INDICATOR
 function showTyping() {
     const message = document.createElement("div");
 
     message.className = "message ai";
     message.id = "typing";
 
-    message.innerHTML = `
-        <div class="avatar">C</div>
-        <div class="bubble typing">
-            Ciphercode is thinking...
-        </div>
-    `;
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = "C";
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble typing";
+    bubble.textContent = "Ciphercode is thinking...";
+
+    message.append(avatar, bubble);
 
     messages.appendChild(message);
 
@@ -71,6 +131,7 @@ function removeTyping() {
     document.getElementById("typing")?.remove();
 }
 
+// CHAT HISTORY
 function addHistory(text) {
     const item = document.createElement("div");
 
@@ -80,6 +141,7 @@ function addHistory(text) {
     historyList.prepend(item);
 }
 
+// RESTORE CHAT
 function restoreChat() {
     try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -113,6 +175,7 @@ function restoreChat() {
     }
 }
 
+// SEND MESSAGE
 async function sendMessage() {
     const text = messageInput.value.trim();
 
@@ -186,6 +249,7 @@ async function sendMessage() {
     }
 }
 
+// EVENTS
 sendButton.addEventListener("click", sendMessage);
 
 messageInput.addEventListener("keydown", event => {
@@ -202,8 +266,11 @@ messageInput.addEventListener("input", () => {
         Math.min(messageInput.scrollHeight, 180) + "px";
 });
 
+// NEW CHAT
 newChatButton.addEventListener("click", () => {
     messages.innerHTML = "";
+    historyList.innerHTML = "";
+
     chatHistory = [];
 
     localStorage.removeItem(STORAGE_KEY);
@@ -213,6 +280,7 @@ newChatButton.addEventListener("click", () => {
     messageInput.focus();
 });
 
+// SUGGESTIONS
 document.querySelectorAll(".suggestions button").forEach(button => {
     button.addEventListener("click", () => {
         messageInput.value = button.dataset.prompt;
@@ -220,9 +288,10 @@ document.querySelectorAll(".suggestions button").forEach(button => {
     });
 });
 
+// MOBILE MENU
 mobileMenu.addEventListener("click", () => {
     sidebar.classList.toggle("open");
 });
 
-// Restore conversation when the page loads
+// RESTORE
 restoreChat();
