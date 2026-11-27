@@ -589,3 +589,45 @@ textarea::placeholder {
     background: #211a32;
     border-color: #6d4bc2;
 }
+
+/* Moderní Copy button – Ciphercode */
+.message.ai .bubble pre {
+    position: relative;
+    padding-top: 48px;
+}
+
+.message.ai .bubble pre .copy-code {
+    position: absolute !important;
+    top: 10px !important;
+    right: 10px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px;
+
+    width: auto !important;
+    height: 32px !important;
+    padding: 0 11px !important;
+
+    background: #25252d !important;
+    color: #d1d1d8 !important;
+    border: 1px solid #3a3a45 !important;
+    border-radius: 7px !important;
+
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.message.ai .bubble pre .copy-code:hover {
+    background: #353540 !important;
+    color: white !important;
+    border-color: #666675 !important;
+}
+
+.message.ai .bubble pre .copy-code.copied {
+    color: #b69cff !important;
+    border-color: #8060c9 !important;
+}
