@@ -487,3 +487,58 @@ textarea::placeholder {
     border-top: 1px solid var(--border);
     margin: 18px 0;
 }
+
+/* ===== MODERN CODE BLOCK ===== */
+
+.message.ai .bubble pre {
+    position: relative;
+    background: #101014;
+    border: 1px solid #292932;
+    border-radius: 12px;
+    padding: 42px 16px 16px;
+    margin: 18px 0;
+    overflow-x: auto;
+}
+
+.message.ai .bubble pre code {
+    color: #e4e4e7;
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* COPY BUTTON */
+
+.copy-button {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    border: 1px solid #30303a;
+    border-radius: 7px;
+    background: #19191f;
+    color: #a1a1aa;
+    font-size: 11px;
+    font-weight: 500;
+    transition: all .2s ease;
+}
+
+.copy-button:hover {
+    background: #252530;
+    border-color: #555568;
+    color: #fff;
+}
+
+.copy-button svg {
+    width: 14px;
+    height: 14px;
+}
+
+.copy-button.copied {
+    color: #a78bfa;
+    border-color: #6d4bc2;
+    background: #211a32;
+}
