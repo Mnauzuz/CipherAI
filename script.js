@@ -91,7 +91,6 @@ function highlightCode(container) {
     });
 }
 
-
 // ADD MESSAGE
 function addMessage(text, type) {
     const message = document.createElement("div");
